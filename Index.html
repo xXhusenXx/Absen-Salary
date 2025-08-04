@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slip Gaji & Absen</title>
+  <!-- Library untuk export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Font Awesome untuk icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #34495e;
+      --accent-color: #3498db;
+      --light-color: #ecf0f1;
+      --dark-color: #333;
+      --success-color: #2ecc71;
+      --danger-color: #e74c3c;
+      --warning-color: #f39c12;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--dark-color);
+      background: #f9f9f9;
+    }
+    
+    /* Login Page Styles */
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .login-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: fadeInUp 0.5s ease;
+    }
+    
+    .login-box h2 {
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+    }
+    
+    .login-logo {
+      width: 100px;
+      margin-bottom: 1rem;
+    }
+    
+    .login-form .form-group {
+      margin-bottom: 1.5rem;
+      text-align: left;
+      position: relative;
+    }
+    
+    .login-form input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    
+    .password-container {
+      position: relative;
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--secondary-color);
+    }
+    
+    .login-form button {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .login-form button:hover {
+      background: var(--secondary-color);
+    }
+    
+    .login-footer {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .remember-me input {
+      width: auto;
+      margin-right: 0.5rem;
+    }
+    
+    /* Main App Styles */
+    .app-container {
+      display: none;
+      position: relative;
+    }
+    
+    header {
+      background: var(--primary-color);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    nav {
+      background: var(--secondary-color);
+      padding: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    nav button {
+      background: white;
+      color: var(--primary-color);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      flex: 1 1 auto;
+      min-width: 120px;
+      max-width: 200px;
+    }
+    
+    nav button:hover {
+      background: var(--light-color);
+      transform: translateY(-2px);
+    }
+    
+    main {
+      padding: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .tab {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .tab.active {
+      display: block;
+    }
+    
+    h2 {
+      color: var(--primary-color);
+      margin: 1rem 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--light-color);
+    }
+    
+    h3 {
+      margin: 1rem 0 0.5rem;
+      color: var(--secondary-color);
+    }
+    
+    form {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--secondary-color);
+    }
+    
+    input[type="text"],
+    input[type="time"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+      transition: border 0.3s;
+    }
+    
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+    
+    button {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-top: 0.5rem;
+    }
+    
+    button:hover {
+      background: var(--secondary-color);
+      transform: translateY(-2px);
+    }
+    
+    button.secondary {
+      background: #95a5a6;
+    }
+    
+    button.danger {
+      background: var(--danger-color);
+    }
+    
+    button.success {
+      background: var(--success-color);
+    }
+    
+    button.warning {
+      background: var(--warning-color);
+    }
+    
+    .table-container {
+      overflow-x: auto;
+      margin: 1rem 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+    
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    th {
+      background: var(--primary-color);
+      color: white;
+      font-weight: 600;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .action-buttons button {
+      padding: 0.5rem;
+      margin: 0;
+      min-width: auto;
+    }
+    
+    /* Slip Gaji Specific Styles */
+    .slip-card {
+      margin-bottom: 2rem;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .slip-header {
+      background: var(--primary-color);
+      color: white;
+      padding: 1.5rem;
+    }
+    
+    .slip-header h2 {
+      color: white;
+      border-bottom: none;
+      margin: 0 0 0.5rem 0;
+      padding: 0;
+    }
+    
+    .slip-header p {
+      margin: 0;
+      opacity: 0.9;
+    }
+    
+    .slip-detail {
+      background: white;
+      padding: 1.5rem;
+    }
+    
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .slip-row:last-child {
+      border-bottom: none;
+    }
+    
+    .slip-label {
+      font-weight: 600;
+      color: var(--secondary-color);
+    }
+    
+    .slip-value {
+      text-align: right;
+    }
+    
+    .slip-total {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: var(--primary-color);
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--primary-color);
+    }
+    
+    .slip-formula {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0.25rem;
+      padding-left: 1rem;
+    }
+    
+    /* Filter Section */
+    .filter-section {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .filter-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .export-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    /* Floating Logout Button */
+    .logout-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--danger-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .logout-btn:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.3rem;
+      }
+      
+      nav button {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+        min-width: 100px;
+      }
+      
+      .slip-header h2 {
+        font-size: 1.2rem;
+      }
+      
+      .slip-row {
+        flex-direction: column;
+      }
+      
+      .slip-value {
+        text-align: left;
+        margin-top: 0.25rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .action-buttons button {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 1.1rem;
+      }
+      
+      nav {
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      
+      nav button {
+        width: 100%;
+        max-width: none;
+      }
+      
+      form {
+        padding: 0.75rem;
+      }
+      
+      input, select, button {
+        padding: 0.6rem;
+      }
+      
+      .slip-header, .slip-detail {
+        padding: 1rem;
+      }
+      
+      .login-box {
+        padding: 1.5rem;
+      }
+      
+      .logout-btn {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+      }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <div class="login-box">
+      <img src="https://via.placeholder.com/100x100?text=Logo" alt="Company Logo" class="login-logo">
+      <h2>Login Aplikasi</h2>
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Masukkan username" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-container">
+            <input type="password" id="loginPassword" placeholder="Masukkan password" required>
+            <i class="fas fa-eye toggle-password" onclick="togglePasswordVisibility()"></i>
+          </div>
+        </div>
+        <div class="remember-me">
+          <input type="checkbox" id="rememberMe">
+          <label for="rememberMe">Ingat saya</label>
+        </div>
+        <button type="submit">Login</button>
+      </form>
+      <div class="login-footer">
+        Sistem Penggajian Karyawan © HSN_Creative 2025
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appContainer" class="app-container">
+    <header>
+      <h1>Aplikasi Slip Gaji & Absensi</h1>
+      <p>Periode Gajian: 26 - 25 Setiap Bulan</p>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </header>
+    <nav id="appNav">
+      <!-- Navigation buttons will be added dynamically based on user role -->
+    </nav>
+    <main>
+      <!-- Tab Absen Harian -->
+      <section id="absen" class="tab">
+        <h2>Absen Tenaga Harian</h2>
+        <form onsubmit="event.preventDefault(); tambahAbsenManual();">
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="absenNama">Nama:</label>
+              <select id="absenNama" required></select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="absenTanggal">Tanggal:</label>
+              <input type="date" id="absenTanggal" required>
+            </div>
+          </div>
+          
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="absenMasuk">Masuk:</label>
+              <input type="time" id="absenMasuk">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="absenKeluar">Keluar:</label>
+              <input type="time" id="absenKeluar">
+            </div>
+          </div>
+          
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="absenLemburIn">Masuk Lembur:</label>
+              <input type="time" id="absenLemburIn">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="absenLemburOut">Keluar Lembur:</label>
+              <input type="time" id="absenLemburOut">
+            </div>
+          </div>
+          
+          <button type="submit" class="success">Tambah Absen</button>
+        </form>
+        
+        <!-- Filter Section -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label for="filterNama">Filter Nama:</label>
+            <select id="filterNama" onchange="filterAbsen()">
+              <option value="">Semua Karyawan</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterBulan">Filter Bulan:</label>
+            <select id="filterBulan" onchange="filterAbsen()">
+              <option value="">Semua Bulan</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Export Buttons -->
+        <div class="export-buttons">
+          <button onclick="exportToExcel()" class="warning">Export to Excel</button>
+        </div>
+        
+        <div class="table-container">
+          <table id="tabelAbsen">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Tanggal</th>
+                <th>Jabatan</th>
+                <th>Masuk</th>
+                <th>Keluar</th>
+                <th>Lembur In</th>
+                <th>Lembur Out</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="absenBody"></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Tab Rekap Gaji -->
+      <section id="rekap" class="tab">
+        <h2>Rekap Gaji per Orang</h2>
+        
+        <!-- Periode Filter -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label for="rekapPeriodeBulan">Bulan:</label>
+            <select id="rekapPeriodeBulan" onchange="updateRekapPeriode()">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="rekapPeriodeTahun">Tahun:</label>
+            <select id="rekapPeriodeTahun" onchange="updateRekapPeriode()">
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Export Buttons -->
+        <div class="export-buttons">
+          <button onclick="exportRekapToExcel()" class="warning">Export to Excel</button>
+          <button onclick="exportRekapToPDF()" class="danger">Export to PDF</button>
+        </div>
+        
+        <div class="table-container">
+          <table id="rekapTable">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Jabatan</th>
+                <th>Hari Masuk</th>
+                <th>Hari Minggu</th>
+                <th>Lembur (jam)</th>
+                <th>Potongan</th>
+                <th>Total Gaji</th>
+              </tr>
+            </thead>
+            <tbody id="rekapBody"></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Tab Slip Gaji -->
+      <section id="slip" class="tab">
+        <h2>Slip Gaji</h2>
+        
+        <!-- Periode Filter -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label for="slipPeriodeBulan">Bulan:</label>
+            <select id="slipPeriodeBulan" onchange="updateSlipPeriode()">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="slipPeriodeTahun">Tahun:</label>
+            <select id="slipPeriodeTahun" onchange="updateSlipPeriode()">
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="export-buttons">
+          <button onclick="printAllSlip()" class="warning">Print All Slip (PDF)</button>
+        </div>
+        <div id="slipContainer"></div>
+      </section>
+      
+      <!-- Tab Edit Absen -->
+      <section id="edit" class="tab">
+        <h2>Edit Absen Per Orang</h2>
+        
+        <!-- Periode Filter -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label for="editPeriodeBulan">Bulan:</label>
+            <select id="editPeriodeBulan" onchange="updateEditPeriode()">
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="editPeriodeTahun">Tahun:</label>
+            <select id="editPeriodeTahun" onchange="updateEditPeriode()">
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="selectNama">Pilih Karyawan:</label>
+          <select id="selectNama" onchange="renderEditAbsen()">
+            <option value="">Pilih Karyawan</option>
+          </select>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Masuk</th>
+                <th>Keluar</th>
+                <th>Masuk Lembur</th>
+                <th>Keluar Lembur</th>
+              </tr>
+            </thead>
+            <tbody id="editBody"></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Tab Data Karyawan -->
+      <section id="karyawan" class="tab">
+        <h2>Data Karyawan</h2>
+        <form onsubmit="event.preventDefault(); simpanKaryawan();">
+          <input type="hidden" id="editIndex" />
+          
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="namaKaryawan">Nama:</label>
+              <input type="text" id="namaKaryawan" required />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="jabatanKaryawan">Jabatan:</label>
+              <input type="text" id="jabatanKaryawan" required />
+            </div>
+          </div>
+          
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="upahHarian">Upah Harian:</label>
+              <input type="number" id="upahHarian" required />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="upahLembur">Upah Lembur per Jam:</label>
+              <input type="number" id="upahLembur" required />
+            </div>
+          </div>
+          
+          <div class="form-row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="upahLibur">Upah Hari Libur:</label>
+              <input type="number" id="upahLibur" required />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="potonganKaryawan">Potongan:</label>
+              <input type="number" id="potonganKaryawan" value="0" />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="keteranganKaryawan">Keterangan:</label>
+            <input type="text" id="keteranganKaryawan" />
+          </div>
+          
+          <button type="submit" class="success">Simpan Data</button>
+        </form>
+        
+        <h3>Daftar Karyawan</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Jabatan</th>
+                <th>Upah Harian</th>
+                <th>Lembur</th>
+                <th>Libur</th>
+                <th>Potongan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelKaryawan"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  // Deklarasi variabel global
+  let dataKaryawan = JSON.parse(localStorage.getItem('dataKaryawan')) || [];
+  let dataAbsen = JSON.parse(localStorage.getItem('dataAbsen')) || [];
+  let currentUser = null;
+  const { jsPDF } = window.jspdf;
+
+  // Fungsi untuk toggle visibility password
+  function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('loginPassword');
+    const toggleIcon = document.querySelector('.toggle-password');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  }
+
+  // Fungsi untuk menyimpan data ke localStorage
+  function saveData() {
+    localStorage.setItem('dataKaryawan', JSON.stringify(dataKaryawan));
+    localStorage.setItem('dataAbsen', JSON.stringify(dataAbsen));
+  }
+
+  // Fungsi untuk menyimpan login credentials
+  function saveLoginCredentials(username, password, remember) {
+    if (remember) {
+      localStorage.setItem('rememberLogin', 'true');
+      localStorage.setItem('savedUsername', username);
+      localStorage.setItem('savedPassword', password);
+    } else {
+      localStorage.removeItem('rememberLogin');
+      localStorage.removeItem('savedUsername');
+      localStorage.removeItem('savedPassword');
+    }
+  }
+
+  // Fungsi untuk memuat login credentials yang disimpan
+  function loadLoginCredentials() {
+    const remember = localStorage.getItem('rememberLogin') === 'true';
+    if (remember) {
+      document.getElementById('rememberMe').checked = true;
+      const username = localStorage.getItem('savedUsername') || '';
+      const password = localStorage.getItem('savedPassword') || '';
+      
+      document.getElementById('loginUsername').value = username;
+      document.getElementById('loginPassword').value = password;
+    }
+  }
+
+  // Inisialisasi saat DOM siap
+  document.addEventListener('DOMContentLoaded', function() {
+    // Setup login form
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      handleLogin();
+    });
+    
+    // Load saved credentials
+    loadLoginCredentials();
+    
+    // Set default periode to current month
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+    
+    document.getElementById('rekapPeriodeBulan').value = currentMonth;
+    document.getElementById('rekapPeriodeTahun').value = currentYear;
+    document.getElementById('slipPeriodeBulan').value = currentMonth;
+    document.getElementById('slipPeriodeTahun').value = currentYear;
+    document.getElementById('editPeriodeBulan').value = currentMonth;
+    document.getElementById('editPeriodeTahun').value = currentYear;
+  });
+
+  // Fungsi untuk handle login
+  function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const remember = document.getElementById('rememberMe').checked;
+    
+    // Simpan credentials jika remember me dicentang
+    saveLoginCredentials(username, password, remember);
+    
+    // Validasi login
+    if (username === 'Administrator' && password === 'HSN_Creative') {
+      currentUser = { role: 'admin' };
+      showApp();
+      setupNavForAdmin();
+    } else if (username === 'Viewer' && password === '123456') {
+      currentUser = { role: 'viewer' };
+      showApp();
+      setupNavForViewer();
+    } else {
+      alert('Username atau password salah!');
+    }
+  }
+  
+  // Fungsi untuk logout
+  function logout() {
+    currentUser = null;
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('loginForm').reset();
+  }
+  
+  // Fungsi untuk menampilkan aplikasi utama
+  function showApp() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'block';
+    
+    renderAll();
+    showTab('rekap');
+  }
+  
+  // Fungsi untuk setup navigasi admin
+  function setupNavForAdmin() {
+    const nav = document.getElementById('appNav');
+    nav.innerHTML = `
+      <button onclick="showTab('rekap')">Rekap Gaji</button>
+      <button onclick="showTab('slip')">Slip Gaji</button>
+      <button onclick="showTab('absen')">Absen Harian</button>
+      <button onclick="showTab('edit')">Edit Absen</button>
+      <button onclick="showTab('karyawan')">Data Karyawan</button>
+    `;
+  }
+  
+  // Fungsi untuk setup navigasi viewer
+  function setupNavForViewer() {
+    const nav = document.getElementById('appNav');
+    nav.innerHTML = `
+      <button onclick="showTab('rekap')">Rekap Gaji</button>
+      <button onclick="showTab('slip')">Slip Gaji</button>
+    `;
+  }
+  
+  // Fungsi untuk menampilkan tab tertentu
+  function showTab(tabId) {
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.remove('active');
+    });
+    document.getElementById(tabId).classList.add('active');
+    
+    // Scroll ke atas
+    window.scrollTo(0, 0);
+  }
+
+  // Fungsi untuk merender semua tampilan
+  function renderAll() {
+    renderTabelKaryawan();
+    populateNamaOptions();
+    renderAbsen();
+    renderRekap();
+    renderSlip();
+    renderEditAbsen();
+    updateFilterOptions();
+    saveData();
+  }
+
+  // Fungsi untuk mengupdate opsi filter
+  function updateFilterOptions() {
+    const filterNama = document.getElementById('filterNama');
+    const uniqueNames = [...new Set(dataAbsen.map(absen => absen.nama))];
+    
+    filterNama.innerHTML = '<option value="">Semua Karyawan</option>';
+    uniqueNames.forEach(nama => {
+      filterNama.innerHTML += `<option value="${nama}">${nama}</option>`;
+    });
+  }
+
+  // Fungsi untuk menyimpan data karyawan
+  function simpanKaryawan() {
+    const k = {
+      nama: namaKaryawan.value.trim(),
+      jabatan: jabatanKaryawan.value.trim(),
+      upahHarian: parseInt(upahHarian.value) || 0,
+      upahLembur: parseInt(upahLembur.value) || 0,
+      upahLibur: parseInt(upahLibur.value) || 0,
+      potongan: parseInt(potonganKaryawan.value) || 0,
+      keterangan: keteranganKaryawan.value.trim()
+    };
+    
+    const i = editIndex.value;
+    if (i === "") {
+      dataKaryawan.push(k);
+    } else {
+      dataKaryawan[i] = k;
+    }
+    
+    // Reset form
+    editIndex.value = "";
+    document.getElementById('karyawan').querySelector('form').reset();
+    
+    renderAll();
+    showTab('karyawan');
+  }
+
+  // Fungsi untuk mengedit karyawan
+  function editKaryawan(index) {
+    const k = dataKaryawan[index];
+    namaKaryawan.value = k.nama;
+    jabatanKaryawan.value = k.jabatan;
+    upahHarian.value = k.upahHarian;
+    upahLembur.value = k.upahLembur;
+    upahLibur.value = k.upahLibur;
+    potonganKaryawan.value = k.potongan;
+    keteranganKaryawan.value = k.keterangan;
+    editIndex.value = index;
+    
+    showTab('karyawan');
+    namaKaryawan.focus();
+  }
+
+  // Fungsi untuk merender tabel karyawan
+  function renderTabelKaryawan() {
+    const tbody = document.getElementById('tabelKaryawan');
+    tbody.innerHTML = "";
+    
+    dataKaryawan.forEach((k, i) => {
+      const row = document.createElement('tr');
+      
+      row.innerHTML = `
+        <td>${k.nama}</td>
+        <td>${k.jabatan}</td>
+        <td>Rp ${k.upahHarian.toLocaleString('id-ID')}</td>
+        <td>Rp ${k.upahLembur.toLocaleString('id-ID')}/jam</td>
+        <td>Rp ${k.upahLibur.toLocaleString('id-ID')}</td>
+        <td>Rp ${k.potongan.toLocaleString('id-ID')}</td>
+        <td>
+          <div class="action-buttons">
+            <button onclick="editKaryawan(${i})">Edit</button>
+          </div>
+        </td>
+      `;
+      
+      tbody.appendChild(row);
+    });
+  }
+
+  // Fungsi untuk mengisi dropdown nama karyawan
+  function populateNamaOptions() {
+    const absenSelect = document.getElementById('absenNama');
+    const editSelect = document.getElementById('selectNama');
+    
+    absenSelect.innerHTML = '<option value="">Pilih Karyawan</option>';
+    editSelect.innerHTML = '<option value="">Pilih Karyawan</option>';
+    
+    dataKaryawan.forEach(k => {
+      absenSelect.innerHTML += `<option value="${k.nama}">${k.nama} (${k.jabatan})</option>`;
+      editSelect.innerHTML += `<option value="${k.nama}">${k.nama}</option>`;
+    });
+  }
+
+  // Fungsi untuk menambah absen manual
+  function tambahAbsenManual() {
+    if (!absenNama.value) {
+      alert("Silakan pilih nama karyawan!");
+      absenNama.focus();
+      return;
+    }
+    
+    const absenBaru = {
+      nama: absenNama.value,
+      tanggal: absenTanggal.value,
+      masuk: absenMasuk.value,
+      keluar: absenKeluar.value,
+      lemburIn: absenLemburIn.value,
+      lemburOut: absenLemburOut.value
+    };
+    
+    dataAbsen.push(absenBaru);
+    
+    // Reset form input waktu
+    absenMasuk.value = "";
+    absenKeluar.value = "";
+    absenLemburIn.value = "";
+    absenLemburOut.value = "";
+    
+    renderAll();
+    showTab('absen');
+  }
+
+  // Fungsi untuk memfilter data absen
+  function filterAbsen() {
+    const namaFilter = document.getElementById('filterNama').value;
+    const bulanFilter = document.getElementById('filterBulan').value;
+    
+    let filteredData = dataAbsen;
+    
+    if (namaFilter) {
+      filteredData = filteredData.filter(absen => absen.nama === namaFilter);
+    }
+    
+    if (bulanFilter) {
+      filteredData = filteredData.filter(absen => {
+        const bulan = new Date(absen.tanggal).getMonth() + 1;
+        return bulan.toString() === bulanFilter;
+      });
+    }
+    
+    renderAbsenTable(filteredData);
+  }
+
+  // Fungsi untuk merender tabel absen dengan data tertentu
+  function renderAbsenTable(dataToRender) {
+    const tbody = document.getElementById('absenBody');
+    tbody.innerHTML = "";
+    
+    dataToRender.forEach((d, i) => {
+      const k = dataKaryawan.find(k => k.nama === d.nama) || {};
+      const row = document.createElement('tr');
+      
+      row.innerHTML = `
+        <td>${d.nama}</td>
+        <td>${formatTanggal(d.tanggal)}</td>
+        <td>${k.jabatan || '-'}</td>
+        <td>${d.masuk || '-'}</td>
+        <td>${d.keluar || '-'}</td>
+        <td>${d.lemburIn || '-'}</td>
+        <td>${d.lemburOut || '-'}</td>
+        <td>
+          <div class="action-buttons">
+            <button onclick="hapusAbsen(${i})" class="danger">Hapus</button>
+          </div>
+        </td>
+      `;
+      
+      tbody.appendChild(row);
+    });
+  }
+
+  // Fungsi untuk merender tabel absen (default dengan semua data)
+  function renderAbsen() {
+    renderAbsenTable(dataAbsen);
+  }
+
+  // Fungsi untuk menghapus absen
+  function hapusAbsen(index) {
+    if (confirm("Apakah Anda yakin ingin menghapus data absen ini?")) {
+      dataAbsen.splice(index, 1);
+      renderAll();
+    }
+  }
+
+  // Fungsi untuk mengecek apakah hari Minggu
+  function isMinggu(tanggal) {
+    return new Date(tanggal).getDay() === 0;
+  }
+
+  // Fungsi untuk mendapatkan periode gaji (26 bulan sebelumnya sampai 25 bulan ini)
+  function getPeriodeGaji(bulan, tahun) {
+    const startDate = new Date(tahun, bulan - 2, 26);
+    const endDate = new Date(tahun, bulan - 1, 25);
+    
+    return {
+      start: startDate,
+      end: endDate,
+      startStr: formatDate(startDate),
+      endStr: formatDate(endDate),
+      label: `${formatDate(startDate, true)} - ${formatDate(endDate, true)}`
+    };
+  }
+
+  // Fungsi helper: format tanggal
+  function formatDate(date, short = false) {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    
+    if (short) {
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${day} ${monthNames[date.getMonth()]} ${year}`;
+    }
+    
+    return `${year}-${month}-${day}`;
+  }
+
+  // Fungsi untuk menghitung gaji berdasarkan periode
+  function kalkulasiGaji(bulan, tahun) {
+    const periode = getPeriodeGaji(bulan, tahun);
+    const hasil = {};
+    
+    dataAbsen.forEach(d => {
+      const tanggalAbsen = new Date(d.tanggal);
+      if (tanggalAbsen < periode.start || tanggalAbsen > periode.end) return;
+      
+      const k = dataKaryawan.find(k => k.nama === d.nama);
+      if (!k) return;
+      
+      if (!hasil[d.nama]) {
+        hasil[d.nama] = { 
+          hari: 0, 
+          libur: 0, 
+          lemburJam: 0, 
+          potongan: k.potongan, 
+          jabatan: k.jabatan, 
+          upahHarian: k.upahHarian, 
+          upahLibur: k.upahLibur, 
+          upahLembur: k.upahLembur,
+          periode: periode.label,
+          keterangan: k.keterangan
+        };
+      }
+      
+      if (d.masuk && d.keluar) {
+        if (isMinggu(d.tanggal)) {
+          hasil[d.nama].libur++;
+        } else {
+          hasil[d.nama].hari++;
+        }
+      }
+      
+      if (d.lemburIn && d.lemburOut) {
+        const masuk = parseJamKeMenit(d.lemburIn);
+        const keluar = parseJamKeMenit(d.lemburOut);
+        let durasi = keluar - masuk;
+        
+        if (durasi < 0) {
+          durasi += 24 * 60; // Handle lembur melewati tengah malam
+        }
+        
+        hasil[d.nama].lemburJam += durasi / 60; // Konversi ke jam
+      }
+    });
+    
+    return hasil;
+  }
+
+  // Fungsi helper: parse jam ke menit
+  function parseJamKeMenit(jam) {
+    const parts = jam.split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  }
+
+  // Fungsi helper: format tanggal untuk tampilan
+  function formatTanggal(tanggal) {
+    const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+    return new Date(tanggal).toLocaleDateString('id-ID', options);
+  }
+
+  // Fungsi untuk update periode rekap
+  function updateRekapPeriode() {
+    renderRekap();
+  }
+
+  // Fungsi untuk merender rekap gaji
+  function renderRekap() {
+    const tbody = document.getElementById('rekapBody');
+    tbody.innerHTML = "";
+    
+    const bulan = parseInt(document.getElementById('rekapPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('rekapPeriodeTahun').value);
+    const hasil = kalkulasiGaji(bulan, tahun);
+    const periode = getPeriodeGaji(bulan, tahun);
+    
+    document.querySelector('#rekap h2').textContent = `Rekap Gaji per Orang (Periode: ${periode.label})`;
+    
+    for (const nama in hasil) {
+      const d = hasil[nama];
+      const gajiHarian = d.hari * d.upahHarian;
+      const gajiLibur = d.libur * d.upahLibur;
+      const gajiLembur = d.lemburJam * d.upahLembur;
+      const totalGaji = gajiHarian + gajiLibur + gajiLembur - d.potongan;
+      
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${nama}</td>
+        <td>${d.jabatan}</td>
+        <td>${d.hari}</td>
+        <td>${d.libur}</td>
+        <td>${d.lemburJam.toFixed(1)}</td>
+        <td>Rp ${d.potongan.toLocaleString('id-ID')}</td>
+        <td>Rp ${totalGaji.toLocaleString('id-ID')}</td>
+      `;
+      
+      tbody.appendChild(row);
+    }
+  }
+
+  // Fungsi untuk update periode slip
+  function updateSlipPeriode() {
+    renderSlip();
+  }
+
+  // Fungsi untuk merender slip gaji
+  function renderSlip() {
+    const container = document.getElementById('slipContainer');
+    container.innerHTML = "";
+    
+    const bulan = parseInt(document.getElementById('slipPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('slipPeriodeTahun').value);
+    const hasil = kalkulasiGaji(bulan, tahun);
+    const periode = getPeriodeGaji(bulan, tahun);
+    
+    document.querySelector('#slip h2').textContent = `Slip Gaji (Periode: ${periode.label})`;
+    
+    for (const nama in hasil) {
+      const d = hasil[nama];
+      const gajiHarian = d.hari * d.upahHarian;
+      const gajiLibur = d.libur * d.upahLibur;
+      const gajiLembur = d.lemburJam * d.upahLembur;
+      const subtotal = gajiHarian + gajiLibur + gajiLembur;
+      const totalGaji = subtotal - d.potongan;
+      
+      const slip = document.createElement('div');
+      slip.className = 'slip-card';
+      slip.id = `slip-${nama.replace(/\s+/g, '-')}`;
+      slip.innerHTML = `
+        <div class="slip-header">
+          <h2>Slip Gaji - ${nama}</h2>
+          <p>${d.jabatan} | Periode: ${d.periode}</p>
+        </div>
+        
+        <div class="slip-detail">
+          <div class="slip-row">
+            <span class="slip-label">Total Hari Kerja</span>
+            <span class="slip-value">${d.hari + d.libur} hari</span>
+          </div>
+          <div class="slip-formula">(${d.hari} hari biasa + ${d.libur} hari libur)</div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Gaji Harian</span>
+            <span class="slip-value">Rp ${gajiHarian.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="slip-formula">${d.hari} hari × Rp ${d.upahHarian.toLocaleString('id-ID')}</div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Gaji Hari Libur</span>
+            <span class="slip-value">Rp ${gajiLibur.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="slip-formula">${d.libur} hari × Rp ${d.upahLibur.toLocaleString('id-ID')}</div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Lembur</span>
+            <span class="slip-value">Rp ${gajiLembur.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="slip-formula">${d.lemburJam.toFixed(1)} jam × Rp ${d.upahLembur.toLocaleString('id-ID')}/jam</div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Subtotal</span>
+            <span class="slip-value">Rp ${subtotal.toLocaleString('id-ID')}</span>
+          </div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Potongan</span>
+            <span class="slip-value">- Rp ${d.potongan.toLocaleString('id-ID')}</span>
+          </div>
+          
+          <div class="slip-row">
+            <span class="slip-label">Keterangan</span>
+            <span class="slip-value">${d.keterangan || '-'}</span>
+          </div>
+          
+          <div class="slip-row slip-total">
+            <span class="slip-label">TOTAL GAJI</span>
+            <span class="slip-value">Rp ${totalGaji.toLocaleString('id-ID')}</span>
+          </div>
+
+          <div style="text-align: center; margin-top: 2rem;">
+            <button onclick="printSlip('${nama}')" class="warning">Print Slip (PDF)</button>
+          </div>
+        </div>
+      `;
+      
+      container.appendChild(slip);
+      
+      // Tambah spacer antar slip
+      const spacer = document.createElement('div');
+      spacer.style.height = '20px';
+      container.appendChild(spacer);
+    }
+  }
+
+  // Fungsi untuk update periode edit
+  function updateEditPeriode() {
+    renderEditAbsen();
+  }
+
+  // Fungsi untuk merender edit absen
+  function renderEditAbsen() {
+    const tbody = document.getElementById('editBody');
+    tbody.innerHTML = "";
+    
+    const nama = selectNama.value;
+    if (!nama) return;
+    
+    const bulan = parseInt(document.getElementById('editPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('editPeriodeTahun').value);
+    const periode = getPeriodeGaji(bulan, tahun);
+    
+    document.querySelector('#edit h2').textContent = `Edit Absen Per Orang (Periode: ${periode.label})`;
+    
+    dataAbsen
+      .filter(d => {
+        if (d.nama !== nama) return false;
+        const tanggalAbsen = new Date(d.tanggal);
+        return tanggalAbsen >= periode.start && tanggalAbsen <= periode.end;
+      })
+      .forEach((d, i) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${formatTanggal(d.tanggal)}</td>
+          <td><input type="time" value="${d.masuk || ''}" onchange="updateAbsen(${i}, 'masuk', this.value)"></td>
+          <td><input type="time" value="${d.keluar || ''}" onchange="updateAbsen(${i}, 'keluar', this.value)"></td>
+          <td><input type="time" value="${d.lemburIn || ''}" onchange="updateAbsen(${i}, 'lemburIn', this.value)"></td>
+          <td><input type="time" value="${d.lemburOut || ''}" onchange="updateAbsen(${i}, 'lemburOut', this.value)"></td>
+        `;
+        tbody.appendChild(row);
+      });
+  }
+
+  // Fungsi untuk update data absen
+  function updateAbsen(index, field, value) {
+    dataAbsen[index][field] = value;
+    renderAll();
+  }
+
+  // Fungsi untuk export data absen ke Excel
+  function exportToExcel() {
+    // Filter data berdasarkan filter yang aktif
+    const namaFilter = document.getElementById('filterNama').value;
+    const bulanFilter = document.getElementById('filterBulan').value;
+    
+    let dataToExport = dataAbsen;
+    
+    if (namaFilter) {
+      dataToExport = dataToExport.filter(absen => absen.nama === namaFilter);
+    }
+    
+    if (bulanFilter) {
+      dataToExport = dataToExport.filter(absen => {
+        const bulan = new Date(absen.tanggal).getMonth() + 1;
+        return bulan.toString() === bulanFilter;
+      });
+    }
+    
+    // Format data untuk Excel
+    const wsData = [
+      ["Nama", "Tanggal", "Jabatan", "Masuk", "Keluar", "Lembur Masuk", "Lembur Keluar"],
+      ...dataToExport.map(absen => {
+        const karyawan = dataKaryawan.find(k => k.nama === absen.nama) || {};
+        return [
+          absen.nama,
+          formatTanggal(absen.tanggal),
+          karyawan.jabatan || '-',
+          absen.masuk || '-',
+          absen.keluar || '-',
+          absen.lemburIn || '-',
+          absen.lemburOut || '-'
+        ];
+      })
+    ];
+    
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    XLSX.utils.book_append_sheet(wb, ws, "Data Absen");
+    
+    // Export ke file Excel
+    const tanggal = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Data_Absen_${tanggal}.xlsx`);
+  }
+
+  // Fungsi untuk export rekap gaji ke Excel
+  function exportRekapToExcel() {
+    const bulan = parseInt(document.getElementById('rekapPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('rekapPeriodeTahun').value);
+    const hasil = kalkulasiGaji(bulan, tahun);
+    const periode = getPeriodeGaji(bulan, tahun);
+    
+    // Format data untuk Excel
+    const wsData = [
+      ["Nama", "Jabatan", "Hari Masuk", "Hari Minggu", "Lembur (jam)", "Potongan", "Total Gaji"],
+      ...Object.keys(hasil).map(nama => {
+        const d = hasil[nama];
+        const gajiHarian = d.hari * d.upahHarian;
+        const gajiLibur = d.libur * d.upahLibur;
+        const gajiLembur = d.lemburJam * d.upahLembur;
+        const totalGaji = gajiHarian + gajiLibur + gajiLembur - d.potongan;
+        
+        return [
+          nama,
+          d.jabatan,
+          d.hari,
+          d.libur,
+          d.lemburJam.toFixed(1),
+          `Rp ${d.potongan.toLocaleString('id-ID')}`,
+          `Rp ${totalGaji.toLocaleString('id-ID')}`
+        ];
+      })
+    ];
+    
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Gaji");
+    
+    // Export ke file Excel
+    const tanggal = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Rekap_Gaji_${periode.label.replace(/ /g, '_')}.xlsx`);
+  }
+
+  // Fungsi untuk export rekap gaji ke PDF
+  function exportRekapToPDF() {
+    const bulan = parseInt(document.getElementById('rekapPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('rekapPeriodeTahun').value);
+    const periode = getPeriodeGaji(bulan, tahun);
+    
+    const doc = new jsPDF();
+    
+    // Judul dokumen
+    doc.setFontSize(16);
+    doc.text(`Rekap Gaji Karyawan`, 105, 15, { align: 'center' });
+    doc.setFontSize(12);
+    doc.text(`Periode: ${periode.label}`, 105, 22, { align: 'center' });
+    
+    // Header tabel
+    const headers = ["Nama", "Jabatan", "Hari", "Libur", "Lembur", "Potongan", "Total"];
+    const columnWidths = [40, 30, 15, 15, 20, 30, 30];
+    let y = 40;
+    
+    doc.setFontSize(10);
+    doc.setFillColor(44, 62, 80);
+    doc.setTextColor(255, 255, 255);
+    
+    // Draw header
+    let x = 10;
+    headers.forEach((header, i) => {
+      doc.rect(x, y, columnWidths[i], 10, 'F');
+      doc.text(header, x + columnWidths[i]/2, y + 7, { align: 'center' });
+      x += columnWidths[i];
+    });
+    
+    // Data
+    doc.setFontSize(9);
+    doc.setTextColor(0, 0, 0);
+    y += 10;
+    
+    const hasil = kalkulasiGaji(bulan, tahun);
+    Object.keys(hasil).forEach(nama => {
+      const d = hasil[nama];
+      const gajiHarian = d.hari * d.upahHarian;
+      const gajiLibur = d.libur * d.upahLibur;
+      const gajiLembur = d.lemburJam * d.upahLembur;
+      const totalGaji = gajiHarian + gajiLibur + gajiLembur - d.potongan;
+      
+      // Check if we need a new page
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+        
+        // Draw header again on new page
+        doc.setFontSize(10);
+        doc.setFillColor(44, 62, 80);
+        doc.setTextColor(255, 255, 255);
+        x = 10;
+        headers.forEach((header, i) => {
+          doc.rect(x, y, columnWidths[i], 10, 'F');
+          doc.text(header, x + columnWidths[i]/2, y + 7, { align: 'center' });
+          x += columnWidths[i];
+        });
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+        y += 10;
+      }
+      
+      // Draw row
+      x = 10;
+      doc.text(nama, x + 2, y + 7);
+      x += columnWidths[0];
+      
+      doc.text(d.jabatan, x + 2, y + 7);
+      x += columnWidths[1];
+      
+      doc.text(d.hari.toString(), x + columnWidths[2]/2, y + 7, { align: 'center' });
+      x += columnWidths[2];
+      
+      doc.text(d.libur.toString(), x + columnWidths[3]/2, y + 7, { align: 'center' });
+      x += columnWidths[3];
+      
+      doc.text(d.lemburJam.toFixed(1), x + columnWidths[4]/2, y + 7, { align: 'center' });
+      x += columnWidths[4];
+      
+      doc.text(`Rp ${d.potongan.toLocaleString('id-ID')}`, x + 2, y + 7);
+      x += columnWidths[5];
+      
+      doc.text(`Rp ${totalGaji.toLocaleString('id-ID')}`, x + 2, y + 7);
+      
+      y += 10;
+    });
+    
+    // Footer
+    y += 10;
+    doc.setFontSize(10);
+    doc.text(`Dicetak pada: ${new Date().toLocaleDateString('id-ID')}`, 10, y);
+    
+    // Save the PDF
+    doc.save(`Rekap_Gaji_${periode.label.replace(/ /g, '_')}.pdf`);
+  }
+
+  // Fungsi untuk print slip gaji per orang (PDF)
+  function printSlip(nama) {
+    const element = document.getElementById(`slip-${nama.replace(/\s+/g, '-')}`);
+    const opt = {
+      margin: 10,
+      filename: `Slip_Gaji_${nama}_${new Date().toISOString().slice(0, 10)}.pdf`,
+      image: { type: 'jpeg', quality: 1.0 }, // Kualitas gambar lebih tinggi
+      html2canvas: { 
+        scale: 3, // Scale lebih besar untuk kualitas lebih baik
+        logging: false,
+        useCORS: true,
+        allowTaint: true
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    // Clone element untuk menghindari perubahan pada tampilan asli
+    const elementClone = element.cloneNode(true);
+    document.body.appendChild(elementClone);
+    elementClone.style.position = 'absolute';
+    elementClone.style.left = '-9999px';
+    elementClone.style.width = '600px'; // Lebar tetap untuk konsistensi
+    
+    // Generate PDF
+    html2canvas(elementClone, opt).then(canvas => {
+      const doc = new jsPDF(opt.jsPDF);
+      const imgData = canvas.toDataURL('image/jpeg', 1.0); // Kualitas maksimal
+      
+      // Hitung aspect ratio untuk memastikan gambar sesuai dengan halaman A4
+      const imgWidth = doc.internal.pageSize.getWidth() - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      doc.addImage(imgData, 'JPEG', 10, 10, imgWidth, imgHeight);
+      doc.save(opt.filename);
+      document.body.removeChild(elementClone);
+    });
+  }
+
+  // Fungsi untuk print semua slip gaji (PDF)
+  function printAllSlip() {
+    const bulan = parseInt(document.getElementById('slipPeriodeBulan').value);
+    const tahun = parseInt(document.getElementById('slipPeriodeTahun').value);
+    const hasil = kalkulasiGaji(bulan, tahun);
+    const namaKaryawan = Object.keys(hasil);
+    const doc = new jsPDF();
+    
+    // Set options untuk html2canvas
+    const html2canvasOptions = {
+      scale: 3, // Scale lebih besar untuk kualitas lebih baik
+      logging: false,
+      useCORS: true,
+      allowTaint: true
+    };
+    
+    // Fungsi rekursif untuk menambahkan halaman satu per satu
+    const addPages = (index) => {
+      if (index >= namaKaryawan.length) {
+        doc.save(`Slip_Gaji_Semua_Karyawan_${new Date().toISOString().slice(0, 10)}.pdf`);
+        return;
+      }
+      
+      const nama = namaKaryawan[index];
+      const element = document.getElementById(`slip-${nama.replace(/\s+/g, '-')}`);
+      const elementClone = element.cloneNode(true);
+      
+      document.body.appendChild(elementClone);
+      elementClone.style.position = 'absolute';
+      elementClone.style.left = '-9999px';
+      elementClone.style.width = '600px'; // Lebar tetap untuk konsistensi
+      
+      html2canvas(elementClone, html2canvasOptions).then(canvas => {
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        const imgWidth = doc.internal.pageSize.getWidth() - 20;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        if (index > 0) {
+          doc.addPage();
+        }
+        
+        doc.addImage(imgData, 'JPEG', 10, 10, imgWidth, imgHeight);
+        document.body.removeChild(elementClone);
+        
+        // Lanjut ke karyawan berikutnya
+        addPages(index + 1);
+      });
+    };
+    
+    // Mulai proses dengan karyawan pertama
+    addPages(0);
+  }
+</script>
+</body>
+</html>
